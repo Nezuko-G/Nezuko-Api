@@ -42,13 +42,13 @@ export const assetService = {
     return assetRepository.createAsset(input);
   },
 
-  async getAssets(tenantId: string, page: number, limit: number, status?: AssetStatus, t?: any) {
+  async getAssets(tenantId: string, page: number, limit: number, status?: AssetStatus, search?: string, t?: any) {
     if (status && !Object.values(AssetStatus).includes(status)) {
       const msg = typeof t === 'function' ? t("asset.invalid_status") : "Invalid status provided";
       throw new ConflictError(msg);
     }
 
-    const { assets, total } = await assetRepository.getAssets(tenantId, page, limit, status);
+    const { assets, total } = await assetRepository.getAssets(tenantId, page, limit, status, search);
     return {
       data: assets,
       meta: {
@@ -212,5 +212,16 @@ export const assetService = {
 
   async getEmployeeAssets(tenantId: string, userId: string) {
     return assetRepository.getEmployeeAssets(tenantId, userId);
+  },
+
+  async deleteAsset(tenantId: string, id: string, t: any) {
+    const asset = await this.getAssetById(tenantId, id, t);
+
+    if (asset.status === AssetStatus.ASSIGNED) {
+      const msg = typeof t === 'function' ? t("asset.cannot_delete_assigned") : "Cannot delete an asset that is currently assigned";
+      throw new ConflictError(msg);
+    }
+
+    return assetRepository.deleteAsset(tenantId, id);
   }
 };

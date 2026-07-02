@@ -16,6 +16,7 @@ router.get("/", checkRole(["TENANT_OWNER", "HR_ADMIN"]), assetController.getAll)
 
 router.post("/", checkRole(["TENANT_OWNER", "HR_ADMIN"]), assetController.create);
 router.patch("/:id", checkRole(["TENANT_OWNER", "HR_ADMIN"]), assetController.update);
+router.delete("/:id", checkRole(["TENANT_OWNER", "HR_ADMIN"]), assetController.delete);
 
 router.post("/:id/assign", checkRole(["TENANT_OWNER", "HR_ADMIN"]), assetController.assign);
 router.post("/:id/return", checkRole(["TENANT_OWNER", "HR_ADMIN"]), assetController.returnAsset);

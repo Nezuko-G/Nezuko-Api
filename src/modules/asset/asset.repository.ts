@@ -13,9 +13,18 @@ export const assetRepository = {
     return prisma.asset.create({ data });
   },
 
-  async getAssets(tenantId: string, page: number, limit: number, status?: AssetStatus) {
+  async getAssets(tenantId: string, page: number, limit: number, status?: AssetStatus, search?: string) {
     const skip = (page - 1) * limit;
-    const where = { tenantId, ...(status && { status }) };
+    const where: any = {
+      tenantId,
+      ...(status && { status }),
+      ...(search && {
+        name: {
+          contains: search,
+          mode: 'insensitive' as const
+        }
+      })
+    };
 
     const [assets, total] = await Promise.all([
       prisma.asset.findMany({ where, skip, take: limit, orderBy: { createdAt: 'desc' } }),
@@ -140,6 +149,17 @@ export const assetRepository = {
         ...asset,
         custodyInfo: custodyDetails
       };
+    });
+  },
+
+  async deleteAsset(tenantId: string, id: string) {
+    return prisma.$transaction(async (tx) => {
+      await tx.assetCustody.deleteMany({
+        where: { assetId: id, tenantId }
+      });
+      return tx.asset.delete({
+        where: { id, tenantId }
+      });
     });
   }
 };
