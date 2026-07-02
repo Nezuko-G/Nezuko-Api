@@ -36,7 +36,7 @@ export const listRunsQuerySchema = Joi.object({
 
 
 export const createIncentiveSchema = Joi.object({
-  userId: Joi.string().uuid().required().messages({
+  userId: Joi.string().required().messages({
     "string.guid":  "validation.payroll.userId.invalid",
     "any.required": "validation.payroll.userId.required",
   }),
